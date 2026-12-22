@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('sys_theme')==='light'?'light':'dark';var s=localStorage.getItem('ms2_skin')||'lime',d=document.documentElement.dataset;d.skin=s;if(/lime|sky|blue/.test(s))d.v3='1';else if(s!=='classic')d.fx='1'}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('sys_theme')==='light'?'light':'dark';var s=localStorage.getItem('ms2_skin')||'lime',d=document.documentElement.dataset;d.skin=s;if(/lime|sky|blue/.test(s))d.v3='1';else if(s!=='classic')d.fx='1';if(!localStorage.getItem('ms2_auth'))d.gate='1'}catch(e){document.documentElement.dataset.gate='1'}</script>
 <style>
 /* الواجهة رمادي استوديو محايد، واللون للبيانات بس. الأزرق معناه حاجة واحدة: دلوقتي. */
 :root{
@@ -1356,6 +1356,32 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=num
 }
 @media (max-width:360px){[data-v3] #v3nav .dock .dki{flex-basis:35px;min-width:35px}}
 @media (prefers-reduced-motion:reduce){.an *,.sy i,.sy,.tray,.wk7 u,.mbs i{animation:none!important}.clk .sh{display:none}.tl{transform:none!important}}
+/* =========================================================================  باب الدخول  */
+[data-gate] body>*:not(#gate):not(#bg):not(#toast){display:none!important}
+#gate{position:fixed;inset:0;z-index:90;overflow:auto;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);transition:opacity .38s,transform .38s}
+#gate.bye{opacity:0;transform:scale(1.03);pointer-events:none}
+[data-fx] #gate{background:none}[data-fx]:not([data-gate]) #gate{background:var(--bg)}
+.gfm{grid-column:1;grid-row:1;align-self:center;justify-self:center;width:min(100%,430px);padding:2rem 1.5rem;display:grid;gap:.35rem}
+.gart{grid-column:2;grid-row:1;margin:14px;margin-inline-start:0;border-radius:var(--r,14px);background:var(--gbg,var(--raise));display:grid;place-items:center;min-height:calc(100dvh - 28px);overflow:hidden}
+.gart svg{width:min(46%,300px);overflow:visible;filter:drop-shadow(0 26px 34px color-mix(in srgb,var(--now) 26%,transparent))}
+.gbd{fill:var(--glk,var(--solid))}.gsh{fill:none;stroke:var(--gsk,var(--now));stroke-width:20;stroke-linecap:round;transform-origin:144px 104px;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
+.gkh circle{fill:var(--gkc,var(--on-solid))}.gkh path{stroke:var(--gkc,var(--on-solid));stroke-width:11;stroke-linecap:round}.gkh{transform-origin:100px 150px;transition:transform .4s}
+#gate.ok .gsh{transform:translateY(-20px) rotate(24deg)}#gate.ok .gkh{transform:rotate(90deg)}
+#gate.no .gart svg{animation:gno .42s}@keyframes gno{20%{transform:translateX(-11px)}45%{transform:translateX(9px)}70%{transform:translateX(-5px)}}
+.gbr{display:flex;align-items:center;gap:.5rem;margin-bottom:2rem;font-family:var(--disp,inherit)}.gbr svg{width:26px;height:26px;color:var(--now)}
+.gfm h1{font:600 2.25rem/1.3 var(--disp,inherit)}.gfm>p{color:var(--mute);margin-bottom:1.3rem;text-wrap:pretty}
+#login{display:grid;gap:.4rem}#login label{font-size:.9375rem;margin-top:.6rem}#login .in{min-height:52px;width:100%}
+.gpw{position:relative;display:block}.gpw .in{padding-right:3.4rem}.gpw .ib{position:absolute;right:.4rem;top:50%;transform:translateY(-50%)}
+.ger{color:var(--bad);min-height:1.6em;font-size:.9375rem}#g_go{min-height:54px;font-size:1.0625rem}#g_rst{margin-top:.4rem}
+[data-skin=sky] #gate{--r:34px;--gbg:var(--skyb);--glk:#4F3DF0;--gsk:#10181F;--gkc:#DFFB63}[data-skin=sky][data-theme=dark] #gate{--glk:#6A5AF8;--gsk:#EEF4FC}
+[data-skin=lime] #gate{--glk:var(--ink);--gsk:var(--mute);--gkc:var(--ac)}
+[data-skin=neon] #gate{--r:2px}[data-skin=pop] #gate{--r:18px;--gsk:var(--ink)}
+@media (max-width:820px){
+  #gate{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  .gart{grid-column:1;grid-row:1;grid-template-rows:100%;margin:10px 10px 0;min-height:0;height:clamp(150px,29dvh,250px)}.gart svg{width:auto;height:70%}
+  .gfm{grid-row:2;align-self:start;padding:1.6rem 1.25rem 2rem;max-width:460px}.gbr{margin-bottom:.9rem}.gfm h1{font-size:1.75rem}.gfm>p{margin-bottom:.4rem}
+}
+@media (max-width:820px){[data-skin=pop][data-gate] #bg i{display:none}}
 </style>
 </head>
 <body>
@@ -1572,12 +1598,20 @@ async function http(path,opt={}){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
   try{return await fetch(cloud.url+path,{...opt,signal:c.signal,cache:'no-store'})}finally{clearTimeout(t)}
 }
+/* لو تاب تاني جدد الدخول، ناخد منه بدل ما نجدد بمفتاح اتستخدم */
+const authNow=()=>{const s=store.json(LS.auth);if(s&&s.refresh_token&&cloud.auth&&s.refresh_token!==cloud.auth.refresh_token)cloud.auth=s;return cloud.auth};
+const live=a=>a.expires_at*1000-Date.now()>60000;
+let RFR=null;
 async function token(){
-  const a=cloud.auth;if(!a)return cloud.key;
-  if(a.expires_at*1000-Date.now()>60000)return a.access_token;
+  const a=authNow();if(!a){const e=new Error('auth');e.auth=true;throw e}
+  if(live(a))return a.access_token;
+  return RFR=RFR||(navigator.locks?navigator.locks.request('ms2_auth',renew):renew()).finally(()=>{RFR=null});
+}
+async function renew(){
+  const a=authNow();if(!a){const e=new Error('auth');e.auth=true;throw e}if(live(a))return a.access_token;
   const r=await http('/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cloud.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:a.refresh_token})});
   if(r.ok){keepAuth(await r.json());return cloud.auth.access_token}
-  if(r.status===400||r.status===401){cloud.auth=null;store.del(LS.auth)}
+  if(r.status===400||r.status===401||r.status===403){const s=store.json(LS.auth);if(s&&s.refresh_token!==a.refresh_token){cloud.auth=s;return s.access_token}cloud.auth=null;store.del(LS.auth)}
   const e=new Error('auth');e.auth=true;throw e;
 }
 function keepAuth(j){cloud.auth={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+num(j.expires_in||3600),email:j.user?.email||cloud.auth?.email||''};store.set(LS.auth,cloud.auth)}
@@ -1591,12 +1625,13 @@ async function rest(q,opt={}){
   const tk=await token();
   const r=await http('/rest/v1/mysystem_state'+q,{...opt,headers:{apikey:cloud.key,Authorization:'Bearer '+tk,Accept:'application/json',...(opt.headers||{})}});
   const txt=await r.text();
-  if(!r.ok){let m=txt;try{m=JSON.parse(txt).message||txt}catch(_){}const e=new Error(m);e.auth=r.status===401||r.status===403||/row-level security|permission denied|JWT/i.test(m);throw e}
+  if(!r.ok){let m=txt;try{m=JSON.parse(txt).message||txt}catch(_){}const e=new Error(m);e.auth=r.status===401||r.status===403||/row-level security|permission denied|JWT/i.test(m);if(r.status===401&&cloud.auth)cloud.auth.expires_at=0;throw e}
   return txt?JSON.parse(txt):[];
 }
 const sel=c=>`?select=${c}&system_id=eq.${encodeURIComponent(cloud.sid)}&limit=1`;
 function touch(){cloud.dirty=true;clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>sync(),900)}
 async function sync(manual){
+  if(GATED||cloud.out)return;if(!cloud.auth)return relock();
   if(cloud.busy){cloud.again=true;return}
   if(FORM&&cloud.seen){cloud.wait=true;return} // نافذة تعديل مفتوحة: نستنى لحد ما تتقفل
   if(!navigator.onLine){setSync('err','مفيش نت، بيتحفظ على الجهاز');return}
@@ -1635,16 +1670,17 @@ async function sync(manual){
     cloud.dirty=false;
     setSync('ok',need&&!gateOpen()?'متصل، مستني النسخة الاحتياطية':'محفوظ');
   }catch(e){
-    setSync('err',e.auth?'محتاج تسجيل دخول':e.name==='AbortError'||/fetch/i.test(e.message)?'مش قادر يوصل للسحابة':'خطأ في الحفظ');
-    cloud.err=e.message;if(manual)toast(e.auth?'سجّل دخول من الإعدادات عشان المزامنة ترجع':'المزامنة منفعتش: '+e.message);
+    setSync('err',e.auth?'الحساب مش مسموح له':e.name==='AbortError'||/fetch/i.test(e.message)?'مش قادر يوصل للسحابة':'خطأ في الحفظ');
+    cloud.err=e.message;if(manual)toast(e.auth?'الحساب ده مش قادر يوصل للبيانات':'المزامنة منفعتش: '+e.message);
   }
-  cloud.busy=false;
+  cloud.busy=false;if(!cloud.auth)return relock();
   if(changed)softRender();
   if(!gateOpen()&&cloud.seen&&(had||!cloud.asked)){cloud.asked=true;welcome()}
   if(cloud.again)touch();
 }
 const strip=s=>{const{saved_at,...r}=s;return r};
 function keepLocal(base){
+  if(cloud.out)return;
   const txt=JSON.stringify(serialize(S));let ok=store.set(LS.state,txt);
   if(!ok){store.del(LS.base);ok=store.set(LS.state,txt)}
   if(base){store.set(LS.last,cloud.last);if(!store.set(LS.base,serialize(BASE)))store.del(LS.base)}
@@ -3667,6 +3703,63 @@ function tlOff(){if(TL){TL.classList.remove('tl');TL._r=null;TL=null}}
 document.addEventListener('pointerleave',tlOff);addEventListener('scroll',()=>{if(TL)TL._r=null},{passive:true});
 insideTabs();
 
+/* =========================================================================
+   باب الدخول: من غير تسجيل دخول مفيش أي بيانات بتتقري أو بتترسم
+   ========================================================================= */
+let GATED=true;
+const LEG=['ms_day_blocks','ms_day_ov','ms_day_comp','ms_day_tc','ms_day_ts','ms_day_layout','ms_work','ms_work_layout','ms_fin','ms_fin_layouts_v2','ms_goals','ms_dynamic_main_sections_v13','ms_nav_custom_labels_v13','ms_core_inbox_v29','ms_core_archive_v29','ms_habit36_raw','ms_medsched_raw','ms_gold_current_karat_v20','ms_gold_current_price_v19'];
+const wipe=all=>{for(const k of[LS.state,LS.base,LS.last,...LEG,...(all?[LS.auth,LS.back,LS.ready,'ms2_chat','ms2_paybank',...Object.values(AIP).map(p=>p.k)]:[])])store.del(k)};
+/* نسخة الجهاز متطابقة مع السحابة ومحدش داخل: مالهاش لازمة تفضل هنا */
+function dropStale(){
+  const s=store.json(LS.state),b=store.json(LS.base);
+  if(store.get(LS.ready)==='1'&&s&&b&&eq(strip(normalize(s)),strip(normalize(b))))wipe();
+}
+function relock(){
+  if(GATED)return;if(FORM){clearTimeout(cloud.rl);cloud.rl=setTimeout(relock,1500);return}
+  cloud.out=true;try{sessionStorage.setItem('ms2_exp','1')}catch(_){}location.reload();
+}
+async function logout(){
+  if(cloud.dirty||!BASE||!eq(strip(S),strip(BASE))){toast('بيحفظ آخر تعديلاتك');for(let i=0;i<20&&cloud.busy;i++)await new Promise(r=>setTimeout(r,250));await sync(true)}
+  if(cloud.dirty||cloud.state!=='ok'||!BASE||!eq(strip(S),strip(BASE)))return toast('في تعديلات لسه ماوصلتش للسحابة. اتأكد من النت وجرّب تاني');
+  cloud.out=true;const a=cloud.auth;
+  await http('/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:cloud.key,Authorization:'Bearer '+a.access_token}}).catch(()=>{});
+  cloud.auth=null;wipe(true);location.reload();
+}
+/* هل حد من غير حساب يقدر يوصل لصف البيانات؟ بنسأل السيرفر نفسه بالمفتاح العام */
+async function lockCheck(){
+  cloud.lock='busy';
+  try{
+    const r=await http('/rest/v1/mysystem_state'+sel('system_id'),{headers:{apikey:cloud.key,Authorization:'Bearer '+cloud.key,Accept:'application/json'}});
+    if(r.ok)cloud.lock=(await r.json()).length?'open':'closed';else cloud.lock=r.status===401||r.status===403?'closed':'fail';
+  }catch(_){cloud.lock='fail'}
+  if(R.p==='settings')softRender();
+}
+const EYE=on=>icon(on?'eye-off':'eye','s');
+function gate(){
+  document.documentElement.dataset.gate='1';S=normalize({});R=parseR();document.title='MY System';dropStale();
+  let exp=false;try{exp=sessionStorage.getItem('ms2_exp')==='1';sessionStorage.removeItem('ms2_exp')}catch(_){}
+  const odd=cloud.url!==SB_URL||cloud.key!==SB_KEY;
+  document.body.insertAdjacentHTML('beforeend',`<main id="gate"><div class="gart" aria-hidden="true"><svg viewBox="0 0 200 220"><path class="gsh" d="M56 104V70a44 44 0 0 1 88 0v34"/><rect class="gbd" x="26" y="98" width="148" height="112" rx="34"/><g class="gkh"><circle cx="100" cy="144" r="14"/><path d="M100 150v26"/></g></svg></div>
+  <div class="gfm"><div class="gbr">${LOGO}<b>MY System</b></div><h1>${exp?'ادخل تاني':'سجّل دخول'}</h1><p>${exp?'مدة الدخول خلصت. ادخل وهتلاقي كل حاجة زي ما سبتها.':'السيستم ده خاص، ومحتاج حساب عشان يفتح.'}</p>
+  <form id="login" novalidate><label for="g_em">الإيميل</label><input class="in" id="g_em" type="email" name="email" autocomplete="username" inputmode="email" required dir="ltr"><label for="g_pw">الباسورد</label><span class="gpw"><input class="in" id="g_pw" type="password" name="password" autocomplete="current-password" required dir="ltr"><button type="button" class="ib sm" id="g_eye" aria-label="أظهر الباسورد" aria-pressed="false">${EYE()}</button></span><p class="ger" role="alert"></p><button class="btn p" id="g_go">ادخل</button>${odd?'<button type="button" class="btn g s" id="g_rst">الدخول مش راضي؟ رجّع الربط الأصلي</button>':''}</form></div></main>`);
+  const G=$('#gate'),er=$('.ger',G),go=$('#g_go'),pw=$('#g_pw');
+  const bad=(t,el)=>{er.textContent=t;G.classList.remove('no');void G.offsetWidth;G.classList.add('no');el?.focus()};
+  $('#g_eye').onclick=e=>{const on=pw.type==='password';pw.type=on?'text':'password';e.currentTarget.innerHTML=EYE(on);e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.setAttribute('aria-label',on?'اخفي الباسورد':'أظهر الباسورد')};
+  if($('#g_rst'))$('#g_rst').onclick=()=>{for(const k of['sb_url','sb_key','ms_system_id'])store.del(k);location.reload()};
+  $('#login').onsubmit=async e=>{
+    e.preventDefault();if(go.disabled)return;er.textContent='';const em=$('#g_em').value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(em))return bad('اكتب الإيميل كامل',$('#g_em'));if(!pw.value)return bad('اكتب الباسورد',pw);
+    go.disabled=true;go.textContent='بيدخل';
+    try{await signIn(em,pw.value)}catch(x){go.disabled=false;go.textContent='ادخل';return bad(x.name==='AbortError'||/fetch|network|load failed/i.test(x.message)?'مفيش اتصال بالسيرفر. اتأكد من النت وجرّب تاني':x.message,pw)}
+    pw.value='';go.textContent='بيفتح السيستم';G.classList.add('ok');
+    await Promise.all([Promise.race([start(true),new Promise(r=>setTimeout(r,9000))]),new Promise(r=>setTimeout(r,calm.matches?0:750))]);
+    delete document.documentElement.dataset.gate;G.classList.add('bye');setTimeout(()=>G.remove(),calm.matches?0:420);v3On()?enter3():enter();
+  };
+  addEventListener('storage',e=>{if(e.key===LS.auth&&e.newValue&&GATED)location.reload()});
+  if(matchMedia('(hover:hover)').matches)$('#g_em').focus();
+}
+addEventListener('keydown',e=>{if(GATED)e.stopImmediatePropagation()},true);
+
 /* =========================================================================  التنقل  */
 const NAV0={hub:['الرئيسية','house'],day:['يومي','calendar-days'],work:['شغلي','briefcase-business'],finance:['ثروتي','wallet'],goals:['أهدافي','target'],health:['صحتي','heart-pulse'],habit36:['المتابعة الشهرية','calendar-check'],medsched:['أدويتي','pill'],meals:['أكلي','utensils'],custom_hub:['قسم جديد','circle-plus'],settings:['الإعدادات','settings'],build:['تخصيص القسم','layers']};
 const OLDICO=['🏠','📅','💼','🏦','🎯','📆','💊','🍽️','➕','📌'];
@@ -3694,6 +3787,7 @@ function go(path){closeMenu();if($('#veil'))closeSheet();const h='#/'+path;if(lo
 addEventListener('hashchange',()=>{const o=R;R=parseR();if($('#veil'))closeSheet();closeMenu();if(o.p!==R.p||(R.p==='dyn'&&o.id!==R.id)){delete KEEP.comp;delete KEEP.ht}const same=o.p===R.p&&R.p!=='dyn';vt3(()=>{render();if(!same)scrollTo(0,0);if(v3On())enter3(same);else enter()},same)});
 let DAYNOW=today(), later=false;
 function render(){
+  if(GATED)return;
   later=false;$$('[data-keep]').forEach(e=>{KEEP[e.dataset.keep]={l:e.scrollLeft}});
   const y=scrollY,f=document.activeElement?.closest?.('#page')&&document.activeElement.dataset.a;
   $('#page').innerHTML=v3On()?page3():(P[R.p]||P.hub)();
@@ -3718,7 +3812,7 @@ Object.assign(A,{
   go([p]){if(['work','goals','health'].includes(p)&&UI['in_'+p]){UI['in_'+p]='';if(R.p===p&&!R.id)return vt3(render)}go(p)},
   more(){sheet('كل الأقسام',[...mods().filter(k=>!['day','work'].includes(k)).map(k=>[k,nav(k).ic,nav(k).name,badge(k)]),...alone().map(s=>['dyn/'+s.id,`<span class="em" style="width:1.25rem;text-align:center">${esc(s.icon||'📌')}</span>`,esc(s.name)]),['custom_hub',ICO('custom_hub')||icon('circle-plus'),'قسم جديد'],['settings',ICO('settings')||icon('settings'),'الإعدادات']].map(([p,i,n,b])=>`<button class="nv" style="min-height:52px;padding:0 1.1rem;color:var(--ink)" data-a="go|${p}">${i}<span>${n}</span>${b?`<span class="n ${b[1]||''}">${b[0]}</span>`:''}</button>`).join('')+`<button class="nv" style="min-height:52px;padding:0 1.1rem;color:var(--ink)" data-a="skins">${ICO('palette')||icon('palette')}<span>الثيمات</span></button><button class="nv" style="min-height:52px;padding:0 1.1rem;color:var(--ink)" data-a="theme">${ICO(THEME()==='dark'?'sun':'moon')||icon(THEME()==='dark'?'sun':'moon')}<span>${THEME()==='dark'?'وضع النهار':'وضع الليل'}</span></button>`,{flush:true})},
   theme(){if($('#veil')&&!FORM)closeSheet();A.skin([SKIN(),THEME()==='dark'?'light':'dark'])},
-  syncnow(){if(cloud.state==='err'&&cloud.msg.includes('تسجيل'))return go('settings');sync(true).then(()=>{if(cloud.state==='ok')toast('كله متزامن')})}
+  syncnow(){if(cloud.state==='err'&&cloud.msg.includes('مسموح'))return go('settings');sync(true).then(()=>{if(cloud.state==='ok')toast('كله متزامن')})}
 });
 const THEME=()=>store.get('sys_theme')==='light'?'light':'dark';
 function paint(){document.documentElement.dataset.theme=THEME();$('meta[name=theme-color]').content=THEME()==='dark'?'#1C1E21':'#E3E5E9';document.documentElement.style.setProperty('--fs',num(store.get('ms2_fs'))||1);const b=$('#thb');if(b){b.innerHTML=icon(THEME()==='dark'?'sun':'moon');b.setAttribute('aria-label',THEME()==='dark'?'وضع النهار':'وضع الليل')}paintSkin()}
@@ -3825,14 +3919,12 @@ revoke all on public.mysystem_state from anon;
 grant select, insert, update, delete on public.mysystem_state to authenticated;`;
 const aiPane=()=>`<section class="pane"><header>${HI('chat','#7C5CFF')}<h2>المساعد</h2><span class="sm ${AIK()?'ok':'mute'}">${AIK()?'متوصّل':'أوامر سريعة بس'}</span></header><div class="pad row wrap"><p class="grow">${AIK()?`شغال بـ ${AIP[aiP()].n} المجاني. ${Object.keys(SCP).some(scope)?'يقدر يقرا '+Object.keys(SCP).filter(scope).map(k=>SCP[k]).join(' و')+'.':'الفلوس والصحة مقفولين عنه.'}`:'وصّله بـ Gemini مجاناً عشان يفهم أي كلام، ويعمل أقسام بتفاصيلها، ويقرا ورق الـ InBody.'}</p><button class="btn s${AIK()?'':' p'}" data-a="aikey">${AIK()?'إعدادات المساعد':'وصّله مجاناً'}</button></div></section>`;
 P.settings=()=>{
-  const a=cloud.auth,fs=num(store.get('ms2_fs'))||1,bk=store.json(LS.back),ib=S.coreV29.inbox;
+  if(!cloud.lock)lockCheck();const a=cloud.auth||{email:''},fs=num(store.get('ms2_fs'))||1,bk=store.json(LS.back),ib=S.coreV29.inbox;
   return`<div class="ph"><h1 class="pt">الإعدادات</h1></div><div class="cols"><div class="stack">
-  <section class="pane"><header>${HI('shield','#10B981')}<h2>قفل البيانات بباسورد</h2><span class="sm ${a?'ok':'bad'}">${a?'مسجّل دخول':'مش مقفولة'}</span></header><div class="pad stack" style="gap:.9rem">
-    ${a?`<p>داخل بـ <b class="ltr">${esc(a.email)}</b>.</p>`:`<p>الموقع على لينك عام، ومن غير القفل أي حد يفتح الكود يقدر يوصل لبياناتك. القفل بيخليها ليك أنت بس.</p>`}
-    <ol class="steps"><li>في Supabase افتح Authentication ثم Users ثم Add user، واعمل إيميل وباسورد، وعلّم على Auto Confirm User.</li>
-    <li>${a?'سجلت دخول هنا. ✓':'سجّل دخول بيهم هنا:'}${a?'':`<form id="login" style="display:grid;gap:.5rem;margin-top:.5rem"><input class="in" type="email" name="email" placeholder="الإيميل" aria-label="الإيميل" autocomplete="username" required dir="ltr"><input class="in" type="password" name="password" placeholder="الباسورد" aria-label="الباسورد" autocomplete="current-password" required dir="ltr"><button class="btn p">سجّل دخول</button></form>`}</li>
-    <li>${a?'انسخ الكود ده وشغّله مرة واحدة في SQL Editor:':'بعدها هيظهر هنا كود تشغّله مرة واحدة في SQL Editor.'}${a?`<pre class="sql" tabindex="0" style="margin:.5rem 0">${esc(SQL(a.email,cloud.sid))}</pre><button class="btn s" data-a="copysql">${icon('copy','s')}انسخ الكود</button>`:''}</li><li>سجّل دخول بنفس الإيميل على كل جهاز بتستخدمه.</li></ol>
-    ${a?`<div><button class="btn s d" data-a="logout">سجّل خروج من الجهاز ده</button></div>`:''}</div></section>
+  <section class="pane"><header>${HI('shield','#10B981')}<h2>قفل البيانات</h2><span class="sm ${{open:'bad',closed:'ok'}[cloud.lock]||'mute'}">${{open:'لسه مفتوحة',closed:'مقفولة'}[cloud.lock]||(cloud.lock==='fail'?'مش قادر يتأكد':'بيتأكد')}</span></header><div class="pad stack" style="gap:.9rem">
+    <p>داخل بـ <b class="ltr">${esc(a.email)}</b>. ${{closed:'محدش غير الحساب ده يقدر يقرا بياناتك أو يعدلها، حتى لو معاه اللينك.',open:'بس قاعدة البيانات نفسها لسه مفتوحة: أي حد معاه اللينك يقدر يوصل لبياناتك لحد ما تشغّل الكود ده مرة واحدة.'}[cloud.lock]||''}</p>
+    ${cloud.lock==='open'?`<ol class="steps"><li>انسخ الكود:<pre class="sql" tabindex="0" style="margin:.5rem 0">${esc(SQL(a.email,cloud.sid))}</pre><button class="btn s" data-a="copysql">${icon('copy','s')}انسخ الكود</button></li><li><a href="${esc(cloud.url.replace(/^https:\/\/([a-z0-9]+)\.supabase\.co$/,'https://supabase.com/dashboard/project/$1/sql/new'))}" target="_blank" rel="noopener" class="btn s">افتح SQL Editor</a> والصق الكود ودوس Run.</li><li>ارجع هنا ودوس "اتأكد".</li></ol>`:''}
+    <div class="row wrap">${cloud.lock==='closed'?'':`<button class="btn s${cloud.lock==='open'?' p':''}" data-a="lockck" ${cloud.lock==='busy'?'disabled':''}>اتأكد</button>`}<button class="btn s d" data-a="logout">سجّل خروج من الجهاز ده</button></div></div></section>
   <section class="pane"><header>${HI('cloud','#2E90FF')}<h2>المزامنة والنسخ الاحتياطي</h2><span class="sm ${cloud.state==='err'?'bad':'mute'}">${esc(cloud.msg)}</span></header><div class="pad stack" style="gap:.8rem">
     <div class="row wrap"><button class="btn" data-a="syncnow">زامن دلوقتي</button><button class="btn" data-a="export">${icon('download','s')}نزّل نسخة</button><label class="btn">${icon('upload','s')}رجّع نسخة<input type="file" accept=".json,application/json" hidden data-ch="import"></label></div>
     ${bk?`<div class="row wrap"><span class="mute sm grow">نسخة ما قبل التحديث محفوظة على الجهاز ده من ${D(ymd(new Date(bk.at)))}.</span><button class="btn s" data-a="dlback">نزّلها</button><button class="btn s" data-a="toback">ارجع لها</button></div>`:''}
@@ -3841,11 +3933,11 @@ P.settings=()=>{
   <section class="pane"><header>${HI('custom_hub')}<h2>الأقسام</h2></header>${['hub',...mods(),...arr(S.v2.hidden)].map((k,i,l)=>{const h=arr(S.v2.hidden).includes(k);return`<div class="ly" style="--c:${h?'transparent':'#8A93A0'};align-items:center"><button class="bd row" data-a="navedit|${k}">${nav(k).ic}<span class="${h?'mute':''}">${nav(k).name}${h?' (مخفي)':''}</span></button>${k!=='hub'&&!h&&i>1?`<button class="ib sm" data-a="navup|${k}" aria-label="ارفع">${icon('arrow-up','s')}</button>`:''}${k!=='hub'?`<button class="ib sm" data-a="navhide|${k}" aria-label="${h?'أظهر':'أخفي'}">${icon(h?'eye-off':'eye','s')}</button>`:''}</div>`}).join('')}</section>
   ${ib.length?`<section class="pane"><header><h2>من المركز القديم (${ib.length})</h2><button class="btn s" data-a="inbox">انقلهم لتاسكاتي</button></header>${ib.slice(0,20).map(i=>`<div class="ly"><span class="bd"><span class="tt">${esc(i.title||'عنصر')}</span><span class="mt">${esc(i.notes||'')}</span></span></div>`).join('')}</section>`:''}</div></div>`;
 };
-document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const f=new FormData(e.target),b=$('button',e.target);b.disabled=true;b.textContent='بيسجل الدخول';try{await signIn(f.get('email').trim(),f.get('password'));toast('سجلت دخول');render();sync(true)}catch(x){toast(x.message==='Failed to fetch'?'مفيش اتصال بالسيرفر':x.message);b.disabled=false;b.textContent='سجّل دخول'}});
 Object.assign(A,{
   themeset([t]){A.skin([SKIN(),t])},fs([v]){store.set('ms2_fs',v);paint();render()},
   copysql(){const t=SQL(cloud.auth.email,cloud.sid);(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('الكود اتنسخ'),()=>{const r=document.createRange();r.selectNodeContents($('pre.sql'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('الكود متحدد، انسخه')})},
-  logout(){cloud.auth=null;store.del(LS.auth);render();sync(true)},
+  lockck(){cloud.lock='';lockCheck();render()},
+  logout(){ask('تسجيل خروج من الجهاز ده','هتتمسح النسخة المحفوظة على الجهاز ده ومفتاح المساعد. بياناتك في السحابة زي ما هي، وهترجع أول ما تدخل بالإيميل والباسورد.','سجّل خروج',logout)},
   export(){download(`mysystem-${today()}.json`,serialize(S))},dlback(){download('mysystem-before-update.json',store.json(LS.back).data)},
   toback(){ask('رجوع لنسخة ما قبل التحديث','كل اللي عملته بعد التحديث هيتشال من هنا ومن السحابة. نزّل نسخة من بياناتك الحالية الأول لو محتاجها.','ارجع للنسخة دي',()=>mutate(()=>{S=normalize(clone(store.json(LS.back).data))},'رجعت لبيانات ما قبل التحديث'))},
   conn(){const u=$('#c_url').value.trim(),k=$('#c_key').value.replace(/\s+/g,''),i=$('#c_sid').value.trim();try{cloud.url=new URL(u).origin}catch(_){return toast('الـ URL مش صحيح')}cloud.key=k||SB_KEY;const n=i&&i!==cloud.sid;cloud.sid=i||OWNER;store.set('sb_url',cloud.url);store.set('sb_key',cloud.key);store.set('ms_system_id',cloud.sid);if(n){cloud.last='';cloud.seen=false;BASE=null;HAVE=false}sync(true).then(()=>render())},
@@ -3867,14 +3959,19 @@ A.wgo=()=>{const b=store.json(LS.back);if(!b)store.set(LS.back,{at:new Date().to
 function askSkin(){if(gateOpen()&&store.get('ms2_skv')!=='3'&&!$('#veil')){store.set('ms2_skv','3');store.set('ms2_skin','lime');paint();render();A.skins()}}
 
 /* =========================================================================  التشغيل  */
-(function boot(){
-  paint();
+function start(q){
+  GATED=false;
   const st=store.json(LS.state);HAVE=!!st;S=normalize(st||fromLegacyLocal());const b=store.json(LS.base);BASE=b?normalize(b):null;
-  R=parseR();$('#sync').innerHTML='<i></i><span></span>';setSync('busy','بيتصل');render();v3On()?enter3():enter();sync().then(()=>setTimeout(askSkin,500));
+  R=parseR();$('#sync').innerHTML='<i></i><span></span>';setSync('busy','بيتصل');render();if(!q)v3On()?enter3():enter();
   setInterval(()=>{if(!document.hidden)sync()},12000);
   addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(today()!==DAYNOW)render()}else if(cloud.dirty)sync()});
-  addEventListener('storage',e=>{if(e.key===LS.state&&e.newValue&&!FORM){const n=normalize(JSON.parse(e.newValue));if(!eq(strip(n),strip(S))){S=n;const b=store.json(LS.base);if(b)BASE=normalize(b);cloud.last=store.get(LS.last)||cloud.last;softRender()}}});
-})();
+  addEventListener('storage',e=>{
+    if(e.key===LS.auth){if(e.newValue)cloud.auth=JSON.parse(e.newValue);else{cloud.out=true;location.reload()}return}
+    if(e.key===LS.state&&e.newValue&&!FORM){const n=normalize(JSON.parse(e.newValue));if(!eq(strip(n),strip(S))){S=n;const b=store.json(LS.base);if(b)BASE=normalize(b);cloud.last=store.get(LS.last)||cloud.last;softRender()}}
+  });
+  return sync().then(()=>{setTimeout(askSkin,500)});
+}
+paint();cloud.auth&&cloud.auth.refresh_token?(delete document.documentElement.dataset.gate,start()):gate();
 
 
 </script>
