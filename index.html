@@ -1137,6 +1137,7 @@ ol.steps{grid-template-columns:minmax(0,1fr)}ol.steps>li{min-width:0}pre.sql{max
 .xmr .bks{grid-template-columns:repeat(auto-fit,minmax(142px,1fr))!important}.xmr .bks dd{white-space:nowrap}
 @media (min-width:980px){.xg>.xmr:nth-child(2):last-child{grid-column:2/-1}.xg>.xpc:first-child:has(+.xmr:last-child){align-self:start}}
 .menu.pop .cps{grid-auto-rows:max-content}.menu.pop .cps>.chip{height:auto!important;min-height:38px!important;flex:none!important;padding:.4rem .85rem!important;width:max-content;max-width:100%;align-items:center}
+.kpnum{font-style:normal}@media (max-width:640px){.kpnum{display:none}[data-skin=sky] .h3t .nowrap{display:block}}
 </style>
 </head>
 <body>
@@ -2232,12 +2233,16 @@ const qmForm=()=>{const d=UI.qd||'out',l=store.get('ms2_paybank','');return`<for
 
 /* ---------- كارت البنك ---------- */
 const bStat=b=>{const mo=today().slice(0,7),L=S.fin.tx.filter(x=>x.bank_id===b.id||x.to_id===b.id),m=L.filter(x=>x.date.slice(0,7)===mo);return{L,in:sum(m.filter(x=>x.dir==='in'||x.dir==='move'&&x.to_id===b.id),x=>x.amount),out:sum(m.filter(x=>x.dir==='out'||x.dir==='move'&&x.bank_id===b.id),x=>x.amount)}};
+/* الرقم الكبير بعملة الحساب نفسه: الحساب اللي كله دولار بيتكتب بالدولار وتحته قيمته بالجنيه.
+   السطر اللي تحت بيظهر بس لما يكون في أكتر من حاجة تتفصّل */
 function bankCard(b,mini){
-  const c=col(b.color,'#1D3FBB'),t=bTot(b),C=vkey('cur','egp')==='usd',w=bankWait(b),op=UI.bk===b.id;
-  return`<article class="bkc s-${BKS[b.style]?b.style:'glow'}${op?' on':''}${mini?' mini':''}" data-tl style="${cPaint(c)};view-transition-name:bk-${CSS.escape(b.id)}"><button class="bkb" data-a="${mini?'gobank':'bkx'}|${b.id}" aria-expanded="${op}" aria-label="${esc(b.name)}، ${nf(t)} جنيه">
+  const c=col(b.color,'#1D3FBB'),t=bTot(b),w=bankWait(b),op=UI.bk===b.id,e=bE(b),d=num(b.usd),vz=cards(b).some(c=>c.kind==='own'),has=v=>Math.abs(v)>.004,$o=has(d)&&!has(e)&&!vz,C=$o||vkey('cur','egp')==='usd',big=C?$o?d:t/rate():t,
+    cell=(l,v,ltr)=>`<span><small>${l}</small><b${ltr?' class="ltr"':''}>${v}</b></span>`,
+    bk3=$o?cell('سعر الدولار',u2(rate())+' جنيه'):[has(e)||vz?cell('بالجنيه',nf(e)):'',has(d)?cell('بالدولار','$'+u2(d),1):'',vz?cell('على الفيزات',nf(sum(cards(b),cEgp))):has(d)&&!mini?cell('الدولار بالجنيه',nf(d*rate())):''].filter(Boolean);
+  return`<article class="bkc s-${BKS[b.style]?b.style:'glow'}${op?' on':''}${mini?' mini':''}" data-tl style="${cPaint(c)};view-transition-name:bk-${CSS.escape(b.id)}"><button class="bkb" data-a="${mini?'gobank':'bkx'}|${b.id}" aria-expanded="${op}" aria-label="${esc(b.name)}، ${$o?u2(d)+' دولار، يساوي ':''}${nf(t)} جنيه">
     <span class="bk1"><b>${emo(b.icon)}${esc(b.name)}</b><small>${BKT[b.kind]||BKT.bank}${b.last4?` <span class="ltr">•••• ${esc(b.last4)}</span>`:''}</small></span><svg class="chp" viewBox="0 0 44 34" aria-hidden="true"><rect x="1" y="1" width="42" height="32" rx="7"/><path d="M1 12h13v10H1M43 12H30v10h13M14 6v22h16V6"/></svg>
-    <span class="bk2"><b><span data-cu="${Math.round(C?t/rate():t)}">${nf(C?t/rate():t)}</span><u>${C?'دولار':'جنيه'}</u></b><span>${C?egp(t):`يساوي ${both(t)}`}</span></span>
-    <span class="bk3"><span><small>بالجنيه</small><b>${nf(bE(b))}</b></span><span><small>بالدولار</small><b class="ltr">$${u2(b.usd)}</b></span>${cards(b).some(c=>c.kind==='own')?`<span><small>على الفيزات</small><b>${nf(sum(cards(b),cEgp))}</b></span>`:mini?'':`<span><small>قيمة الدولار</small><b>${nf(num(b.usd)*rate())}</b></span>`}</span></button>
+    <span class="bk2"><b><span${$o&&d%1?'':` data-cu="${Math.round(big)}"`}>${$o?u2(d):nf(big)}</span><u>${C?'دولار':'جنيه'}</u></b><span>يساوي ${C?egp(t):both(t)}</span></span>
+    ${$o?mini?'':`<span class="bk3">${bk3}</span>`:bk3.length>1?`<span class="bk3">${bk3.join('')}</span>`:''}</button>
     ${w.length?`<button class="bkw" data-a="goinc">${AN('salary','s')||icon('clock','s')}<span>مستني ${w.map(x=>`<b>${lAmt(x.k,x.r)}</b> من ${esc(x.r.name)}`).join('، ')}</span></button>`:''}
     ${mini?'':`<span class="bkt"><button class="ib sm" data-a="bkcol|${b.id}" aria-label="لون الكارت" title="لون الكارت">${icon('palette','s')}</button><button class="ib sm" data-a="bank|${b.id}" aria-label="تعديل ${esc(b.name)}" title="تعديل">${icon('pencil','s')}</button></span>${vzStrip(b)}`}</article>`;
 }
@@ -2265,11 +2270,11 @@ function landAll(r){
   $$('[data-lb]').forEach(b=>b.onclick=()=>{closeSheet();landed(r.id,l,b.dataset.lb)});
 }
 function pendCard(r){
-  const k='pending',st=incSt(k,r),op=UI.ip===k+'~'+r.id,n=FN[k].amt(r),l=fLeft(k,r),p=n?Math.min(1,1-l/n):0,C=vkey('cur','egp')==='usd',b=bName(r.bank),dd=dOf(r.due_date),q=dd?diff(dd,today()):0,L=goneTx(r),nm=`<b>${emo(r.icon)}${esc(r.name)}</b>`,ns=`view-transition-name:pd-${CSS.escape(r.id)}`;
+  const k='pending',st=incSt(k,r),op=UI.ip===k+'~'+r.id,n=FN[k].amt(r),l=fLeft(k,r),p=n?Math.min(1,1-l/n):0,$o=num(r.usd)&&!num(r.egp),C=$o||vkey('cur','egp')==='usd',b=bName(r.bank),dd=dOf(r.due_date),q=dd?diff(dd,today()):0,L=goneTx(r),nm=`<b>${emo(r.icon)}${esc(r.name)}</b>`,ns=`view-transition-name:pd-${CSS.escape(r.id)}`;
   if(st==='full'){const w=[...new Set(L.map(x=>bName(x.bank_id)?.name).filter(Boolean))],d=L.map(x=>x.date).sort().pop();
     return`<article class="pdc off" style="${ns}"><button class="pd1" data-a="bank|${r.id}"><span>${nm}<small>${w.length?`دخلت على ${esc(w.join(' و '))}`:'وصلت'}${d?`، ${dS(d)}`:''}</small></span></button><div class="pdf"><span class="pdd">${icon('check','s')}خلصت</span><b class="pdn">${sAmt(r)}</b></div><button class="btn s" data-a="inc|${k}|${r.id}|none">${icon('undo-2','s')}رجّعها لسه</button></article>`}
   return`<article class="pdc p-${st}" data-tl style="--c:${col(r.color,'#F2A900')};${ns}"><button class="pd1" data-a="bank|${r.id}" aria-label="تعديل ${esc(r.name)}"><i>${AN('clock')||icon('clock')}</i><span>${nm}<small>${dd?`<span class="${q<0?'bad':''}">${q<0?'متأخرة من '+(rel(dd)||cnt(-q,'يوم','يومين','أيام','يوم')):'متوقعة '+dS(dd)}</span>`:'من غير ميعاد'}${r.note?`، ${esc(r.note)}`:''}</small></span>${icon('pencil','s')}</button>
-    <div class="pd2"><small>${st==='part'?'فاضل':'لسه هتيجي'}</small><b><span data-cu="${Math.round(C?l/rate():l)}">${nf(C?l/rate():l)}</span><u>${C?'دولار':'جنيه'}</u></b><span>${num(r.usd)?lAmt(k,r):C?egp(l):`يساوي ${both(l)}`}</span></div>
+    <div class="pd2"><small>${st==='part'?'فاضل':'لسه هتيجي'}</small><b><span data-cu="${Math.round(C?l/rate():l)}">${nf(C?l/rate():l)}</span><u>${C?'دولار':'جنيه'}</u></b><span>${$o?`يساوي ${egp(l)}`:num(r.usd)?lAmt(k,r):`يساوي ${C?egp(l):both(l)}`}</span></div>
     ${st==='part'?`<div class="ibar"><span class="bar"><i style="width:${(p*100).toFixed(1)}%;--c:var(--ok)"></i></span><span class="sm">وصل ${Math.round(p*100)}% من ${sAmt(r)}</span></div>`:''}
     ${istSeg(k,r,op,st)}${op?incForm(k,r):''}
     ${op?'':b?`<p class="sm mute">هتدخل على ${esc(accN(...r.bank.split('~')))}${String(r.bank).endsWith('usd')?' (دولار)':''}</p>`:incAcc(k,r)}
@@ -2513,7 +2518,7 @@ function doPay(k,id,o){
 function unInst(id){mutate(()=>{const q=S.fin.expenses.find(r=>r.id===id),x=txOf('expenses',id).find(x=>x.ref.inst);if(x){unGot(q,x);dropTx(x)}else q.inst.paid=Math.max(0,inst(q).done-1)*num(q.inst.per)},'آخر قسط رجع، والرصيد رجع زي ما كان')}
 
 /* ---------- الفيزات ---------- */
-const vzStrip=b=>b.kind==='cash'&&!cards(b).length?'':`<div class="vzs">${cards(b).map(c=>{const k=col(c.color,'#10181F');return`<button class="vz${UI.bk===b.id&&UI.cd===c.id?' on':''}" style="${cPaint(k)}" data-a="vz|${b.id}|${c.id}" aria-label="${esc(cTtl(c))}، ${c.kind==='credit'?'متاح':'رصيد'} ${nf(cAv(b,c))} جنيه"><b>${esc(c.name)}</b><span>${nf(cAv(b,c))}</span></button>`}).join('')}<button class="vz nw" data-a="card|${b.id}|" aria-label="ضيف فيزا على ${esc(b.name)}" title="ضيف فيزا">${icon('plus','s')}${cards(b).length>2?'':'<span>فيزا</span>'}</button></div>`;
+const vzStrip=b=>b.kind==='cash'&&!cards(b).length?'':`<div class="vzs">${cards(b).map(c=>{const k=col(c.color,'#10181F');return`<button class="vz${UI.bk===b.id&&UI.cd===c.id?' on':''}" style="${cPaint(k)}" data-a="vz|${b.id}|${c.id}" aria-label="${esc(cTtl(c))}، ${c.kind==='credit'?'متاح':'رصيد'} ${nf(cAv(b,c))} جنيه"><b>${esc(c.name)}</b><span>${c.kind!=='credit'&&c.cur==='usd'?`<span class="ltr">$${u2(c.kind==='own'?c.bal:b.usd)}</span>`:nf(cAv(b,c))}</span></button>`}).join('')}<button class="vz nw" data-a="card|${b.id}|" aria-label="ضيف فيزا على ${esc(b.name)}" title="ضيف فيزا">${icon('plus','s')}${cards(b).length>2?'':'<span>فيزا</span>'}</button></div>`;
 function vzCard(b,c){
   const k=col(c.color,'#10181F'),v=cAv(b,c),mo=today().slice(0,7),out=sum(S.fin.tx.filter(x=>x.dir==='out'&&x.bank_id===b.id&&x.bank_field==='c:'+c.id&&x.date.slice(0,7)===mo),x=>x.amount),key=`${b.id}~c:${c.id}`,cr=c.kind==='credit',L=num(c.limit);
   return`<article class="vzc s-${BKS[c.style]?c.style:'glow'}${UI.cd===c.id?' on':''}" data-tl style="${cPaint(k)}"><button class="vzb" data-a="vz|${b.id}|${c.id}" aria-pressed="${UI.cd===c.id}"><span class="vz1"><b>${esc(cTtl(c))}</b><small>${CDK[c.kind]||CDK.own}</small></span><span class="vz2"><small>${cr?'متاح':c.kind==='own'?'رصيدها':'رصيد الحساب'}</small><b>${c.kind!=='credit'&&c.cur==='usd'?`<span class="ltr">$${u2(c.kind==='own'?c.bal:b.usd)}</span>`:`${nf(v)}<u>جنيه</u>`}</b></span>
@@ -3490,11 +3495,11 @@ addEventListener('resize',()=>fitDock());
 
 /* ---------- الجملة الكبيرة والأرقام بتاعة كل صفحة ---------- */
 const lr=t=>String(t).replace(/(\d[\d.,]*%)/g,'<span class="ltr">$1</span>');
-const mk=(a,b,c='')=>`${a} <mark>${lr(b)}</mark>${c?' '+c:''}`;
+const mk=(a,b,c='')=>c==='جنيه'?`${a} <span class="nowrap"><mark>${lr(b)}</mark> ${c}</span>`:`${a} <mark>${lr(b)}</mark>${c?' '+c:''}`;
 const HL={
   day(){const d=isDate(R.id)?R.id:today(),p=dayPct(d),l=p.n-p.d,w=dayTxt(d);return!p.n?mk(w,'فاضي'):l?mk('فاضل',cnt(l,'حاجة واحدة','حاجتين','حاجات','حاجة'),w):mk('خلصت',w,'كله')},
   work(){const o=allTasks().filter(x=>!closed(tSt(x.t))).length;return R.id==='pay'?mk('مستني من العملاء',nf(sum(waiting(),x=>x.t.price)),'جنيه'):o?mk('عندك',cnt(o,'تاسك واحد','تاسكين','تاسكات','تاسك'),'مفتوحة'.slice(0,o===1?5:7)):mk('شغلك','خلص')},
-  finance(){const M=money(),t=UI.fin||'over';if(t.startsWith('sec:')){const q=findSec(t.slice(4));if(q)return HL.dyn(q)}return t==='banks'?mk('في حساباتك',nf(M.banks),'جنيه'):t==='gold'?mk('دهبك بـ',nf(M.gold),'جنيه'):t==='salary'||t==='increases'?(l=>l>.5?mk('لسه مستني',nf(l),'جنيه'):mk('كله','وصل'))(sum(S.fin[t],r=>fLeft(t,r))):t==='tx'?mk('صرفت الشهر ده',nf(M.out),'جنيه'):['expenses','subscriptions','debts'].includes(t)?mk(t==='debts'?'ديون فاضلة':'لسه عليك',nf(sum(S.fin[t],r=>r.owed==='them'?0:fLeft(t,r))),'جنيه'):mk(M.assets||M.gold||M.pendIn?'ثروتك':'معاك',nf(M.total),'جنيه')},
+  finance(){const M=money(),t=UI.fin||'over';if(t.startsWith('sec:')){const q=findSec(t.slice(4));if(q)return HL.dyn(q)}return t==='banks'?mk('في حساباتك',nf(M.banks),'جنيه'):t==='gold'?mk('دهبك بـ',nf(M.gold),'جنيه'):t==='salary'||t==='increases'?(l=>l>.5?mk('لسه مستني',nf(l),'جنيه'):mk('كله','وصل'))(sum(S.fin[t],r=>fLeft(t,r))):t==='tx'?mk('صرفت الشهر ده',nf(M.out),'جنيه'):['expenses','subscriptions','debts'].includes(t)?mk({debts:'ديون فاضلة',expenses:'لسه عليك مصاريف',subscriptions:'لسه عليك اشتراكات'}[t],nf(sum(S.fin[t],r=>r.owed==='them'?0:fLeft(t,r))),'جنيه'):mk(M.assets||M.gold||M.pendIn?'ثروتك':'معاك',nf(M.total),'جنيه')},
   goals(){const g=goals().filter(g=>!g.completed);return g.length?mk('أهدافك وصلت',Math.round(sum(g,x=>gStat(x).p)/g.length*100)+'%'):mk('ابدأ','هدف جديد')},
   habit36(){const m=/^\d{4}-\d{2}$/.test(R.id)?R.id:today().slice(0,7);return mk('التزامك في',MO[+m.slice(5)-1],m.slice(0,4))},
   medsched(){const n=nextDose();return n?mk('جرعتك الجاية',T(n.t.getHours()*60+n.t.getMinutes()),ymd(n.t)===today()?'النهارده':rel(ymd(n.t))||ymd(n.t)):mk('مفيش','جرعات جاية')},
@@ -3508,7 +3513,7 @@ const KP={
   work(){const L=lateTasks(),W=waiting(),t=allTasks().filter(x=>{const[a,z]=tRange(x.t);return a&&a<=today()&&z>=today()&&!closed(tSt(x.t))});return[[t.length,'شغل النهارده'],[L.length,'متأخر'],[nf(sum(W,x=>x.t.price)),'جنيه مستني دفع','go|work/pay']]},
   finance(){const M=money(),t=UI.fin||'over',mo=nf(M.in);if(t.startsWith('sec:')){const q=findSec(t.slice(4));return q?KP.dyn(q):[]}
     if(t==='gold'){const c=sum(S.fin.gold,gCost),p=num(S.v2.gold.price);return S.fin.gold.length?[[nf(c),'دفعت فيه'],[p?nf(M.gold):'؟','قيمته دلوقتي'],[p&&c?`<span class="ltr">${M.gold>=c?'+':'-'}${Math.abs((M.gold-c)/c*100).toFixed(1)}%</span>`:'؟',!p?'حدد السعر':M.gold>=c?`كسبان ${nf(M.gold-c)}`:`خسران ${nf(c-M.gold)}`]]:[]}
-    return M.assets?[[nf(M.liquid),'سيولة: بنوك ودهب','ftab|banks'],[nf(M.inc+M.wait),'مستني يوصل','ftab|'+waitTab()],[nf(M.assets),'أصول وأقسام']]:[[mo,'دخل الشهر'],[nf(M.inc+M.wait),'مستني يوصل','ftab|'+waitTab()],[nf(M.due),'لسه عليك تدفعه','ftab|expenses']]},
+    return M.assets?[[nf(M.liquid),'سيولة: بنوك ودهب','ftab|banks'],[nf(M.inc+M.wait),'مستني يوصل','ftab|'+waitTab()],[nf(M.assets),'أصول وأقسام']]:[[mo,'دخل الشهر'],[nf(M.inc+M.wait),'مستني يوصل','ftab|'+waitTab()],[nf(M.due),(s=>s>.5&&M.due-s>.5?`<bdi>مصاريف<em class="kpnum"> ${nf(M.due-s)}</em> + اشتراكات<em class="kpnum"> ${nf(s)}</em></bdi>`:'لسه عليك تدفعه')(sum(S.fin.subscriptions,r=>fLeft('subscriptions',r))),'ftab|expenses']]},
   dyn(q){const s=q||findSec(R.id);return s?secStats(s).map(([v,l])=>[v,esc(l)]):[]},
   goals(){const g=goals();return[[g.filter(x=>!x.completed).length,'شغال عليها'],[g.filter(x=>x.completed).length,'خلصت'],[(q=>q?cnt(Math.max(0,diff(q.end_date,today())),'يوم','يومين','أيام','يوم'):'مفيش')(g.filter(x=>!x.completed&&dOf(x.end_date)).sort((a,b)=>a.end_date.localeCompare(b.end_date))[0]),'لأقرب ميعاد']]},
   health(){const[c,p]=inbCur(),x=m=>[f1(c[m]),`كجم ${IM[m][0].slice(2).replace('عضلات','عضل')}${p&&num(p[m])?` <span class="nowrap">(${sg(c[m]-p[m])})</span>`:''}`,'im|'+m];return c?['weight','smm','fat'].filter(m=>num(c[m])).map(x):[]}
